@@ -22,6 +22,14 @@
         "appLocale": "pt-BR",
         "htmlLang": "pt-BR",
         "rotulo": "Português (Brasil)"
+      },
+      {
+        "locale": "en",
+        "appLocale": "en-US",
+        "htmlLang": "en",
+        "rotulo": "English",
+        "homeTitulo": "Playsaurus documentation",
+        "tagline": "Write in Markdown, preview both editions, and publish the customer site."
       }
     ]
   },

@@ -1,56 +1,21 @@
-# Playsaurus — documentação
+# Playsaurus sample project
 
-- **Publicada em:** http://localhost:8080/docs/
-- **Repositório do produto:** `playsaurus`
-- **Destino:** `public/docs`
-- **Formato padrão:** standalone (um `index.html` + `help-index.json` + PDFs)
+[English guide](i18n/en/usabilidade/index.md) · [Guia em português](docs/usabilidade/index.md)
 
-## Fluxo
+This project documents Playsaurus in Brazilian Portuguese and English. From the [repository root](../../README.md), install dependencies with `npm ci` and run `npm run start -- exemplo`.
 
-```bash
-npm run i18n:init -- exemplo        # cria scaffolds dos idiomas adicionais configurados
-npm run i18n:check -- exemplo       # mostra traduções pendentes
-npm run screenshots -- exemplo      # captura os idiomas configurados
-npm run auditoria -- exemplo         # auditoria Playwright read-only
-npm run pdf -- exemplo              # PDFs por idioma
-npm run build -- exemplo            # gera interno + cliente a partir do mesmo modelo de páginas
-npm run publish -- exemplo          # publica só o artefato final
-```
+| Language | Local site | Source files | Sample PDF |
+| --- | --- | --- | --- |
+| English | [Open site](http://127.0.0.1:3000/docs/en/) | [i18n/en/](i18n/en/) | [Customer edition](static/pdf/documentacao-cliente.en.pdf) |
+| Português (Brasil) | [Abrir portal](http://127.0.0.1:3000/docs/) | [docs/](docs/) | [Versão cliente](static/pdf/documentacao-cliente.pt-BR.pdf) |
 
-O Playsaurus compila Markdown diretamente para o portal standalone. Não há
-build HTML intermediário nem runtime de outro gerador no artefato publicado.
+## Update the sample
 
-## Idiomas
+1. Edit the source page and its translation. Keep the same relative filename in both languages.
+2. Run `npm run i18n:check -- exemplo`. Both languages must be complete for the bilingual preview.
+3. Run `npm run build -- exemplo` to refresh the HTML, help index, and customer sitemap.
+4. To update downloads, install Chromium with `npx playwright install chromium` and run `npm run pdf -- exemplo`. This regenerates the team and customer PDFs in both languages.
 
-O idioma escolhido na criação do projeto fica em `docs/` e é o único idioma
-habilitado inicialmente. Para disponibilizar traduções, adicione os locales
-pretendidos em `idiomas.disponiveis` no `projeto.json` e execute
-`npm run i18n:init -- exemplo`.
+The sample includes Playwright templates for an application with a login page. Adapt the selectors and provide a local demo account before running screenshot tests.
 
-As traduções ficam em
-`i18n/<locale>/`, espelhando a estrutura de `docs/`. Locales ainda marcados
-como `PLAYSAURUS_TRANSLATION_PENDING` não entram no build enquanto a tradução
-não estiver pronta.
-
-O runtime final usa hash routing para continuar funcionando com um único arquivo
-físico. O idioma inicial respeita `localStorage["app-language"]` quando o
-produto hospedeiro já usa essa chave.
-
-## Screenshots
-
-Cada idioma é capturado separadamente. O locale padrão permanece na pasta atual
-e os demais entram em subpastas `en/`, `es/` etc. O compilador standalone
-embute a imagem correspondente ao idioma automaticamente.
-
-## Auditoria Playwright
-
-A auditoria read-only usa `auditoria.json`, separado do `projeto.json`. O perfil
-`padrao` reaproveita as credenciais de screenshots; para testar várias roles,
-adicione perfis com `envEmail`, `envPassword`, `rotas`, `rotasProibidas`,
-`menusVisiveis`, `menusOcultos` e, quando útil, `textosEsperados`.
-
-Para executar só uma role: `npm run auditoria -- exemplo --perfil <id-do-perfil>`.
-
-O resumo é gravado em
-`projetos/exemplo/output/auditoria/relatorio.md`. Screenshots e traces
-de falha ficam em `projetos/exemplo/.playsaurus/auditoria/`.
+For the full dashboard workflow and publishing instructions, see the [English README](../../README.md) or the [guia em português](../../README.pt-BR.md).

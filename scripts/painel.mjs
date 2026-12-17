@@ -18,7 +18,7 @@ import { createServer } from 'node:http';
 import net from 'node:net';
 import { spawn } from 'node:child_process';
 import { readFile, stat } from 'node:fs/promises';
-import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -126,7 +126,7 @@ function executarNode(script, args, env) {
 }
 
 /** Sobe (ou re-sobe) a pré-visualização de um projeto e devolve a URL. */
-async function iniciarPreview(id, modo = 'interno') {
+async function iniciarPreview(id, modo = 'interno', idioma) {
   const projeto = carregarProjeto(id);
   // O build Markdown agora é rápido e não tem etapa intermediária. Regeramos
   // antes do preview para que a janela sempre reflita docs/runtime atuais.
@@ -144,12 +144,18 @@ async function iniciarPreview(id, modo = 'interno') {
     throw e;
   }
 
+  // Use somente traduções incluídas no build. Idiomas incompletos podem
+  // constar no projeto.json, mas não ter uma rota no portal gerado.
+  const indice = JSON.parse(await readFile(path.join(dir, 'help-index.json'), 'utf8'));
+  const traduzido = (idioma === 'en' || idioma === 'pt-BR') &&
+    idioma !== indice.defaultLocale && indice.locales.some(item => item.locale === idioma);
+  const prefixo = traduzido ? idioma + '/' : '';
   const port = await portaLivre();
   const env = { ...process.env, DOC_PROJETO: id, DOC_MODO: modo, FORCE_COLOR: '0', PORT: String(port) };
   const proc = spawn(process.execPath, [path.join(aqui, 'serve.mjs'), id], { cwd: RAIZ, env });
 
   // `baseUrl` já vem com barra final (validada no carregamento).
-  const atual = { proc, id, modo, port, url: `http://${HOST}:${port}${projeto.baseUrl}` };
+  const atual = { proc, id, modo, port, url: `http://${HOST}:${port}${projeto.baseUrl}${prefixo}` };
   preview = atual;
   const limpar = () => {
     if (preview === atual) preview = null;
@@ -189,6 +195,8 @@ function estadoDosProjetos() {
     try {
       const projeto = carregarProjeto(id);
       const repo = resolverRepositorio(projeto);
+      const destino = projeto.repositorio?.destino ?? 'public/docs';
+      const paiDestino = repo.caminho && path.dirname(path.join(repo.caminho, destino));
 
       // O caminho versionado no projeto.json. Serve de referência: publicar em
       // uma pasta diferente dela é legítimo (cada máquina organiza como quer),
@@ -211,7 +219,8 @@ function estadoDosProjetos() {
         urlPublica: projeto.urlPublica ?? null,
         secoes: projeto.secoes.map((s) => s.rotulo),
         arquiteturaPublicar: arquitetura ? arquitetura.publicar !== false : null,
-        destino: projeto.repositorio?.destino ?? 'public/docs',
+        destino,
+        podeCopiar: Boolean(paiDestino && statSync(paiDestino, { throwIfNoEntry: false })?.isDirectory()),
         env: projeto.repositorio?.env ?? null,
         caminho: repo.caminho,
         origem: repo.origem,
@@ -436,12 +445,12 @@ const servidor = createServer(async (req, res) => {
     }
 
     if (url.pathname === '/api/visualizar' && req.method === 'POST') {
-      const { id, modo } = await lerCorpo(req);
+      const { id, modo, idioma } = await lerCorpo(req);
       if (!listarProjetos().includes(id)) {
         return json(res, { erro: `Projeto desconhecido: ${id}` }, 400);
       }
       try {
-        const endereco = await iniciarPreview(id, modo === 'publico' ? 'publico' : 'interno');
+        const endereco = await iniciarPreview(id, modo === 'publico' ? 'publico' : 'interno', idioma);
         return json(res, { url: endereco });
       } catch (e) {
         return json(res, { erro: e.message }, e.status || 500);

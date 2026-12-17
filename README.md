@@ -1,187 +1,140 @@
 # Playsaurus
 
-Ferramenta local para manter documentação de vários produtos e publicar um portal
-standalone dentro de cada aplicação.
+**English** · [Português (Brasil)](README.pt-BR.md)
 
-O fluxo principal é simples:
+Playsaurus turns one set of Markdown files into two documentation sites. Your team can read the full technical documentation, while customers see only the sections you choose to publish.
 
-```text
-Markdown → Playsaurus → output/interno + output/cliente → publicação
-```
+Use the local dashboard or the command line to preview both editions, capture screenshots with Playwright, and export PDFs in each supported language. The generated site includes navigation and search. You can serve it alongside your application as static files.
 
-O Playsaurus compila Markdown diretamente. O artefato publicado não depende de
-React, Docusaurus ou de um servidor especial.
+[Read the sample user guide](projetos/exemplo/i18n/en/usabilidade/index.md) · [Explore the architecture](projetos/exemplo/i18n/en/arquitetura/index.md) · [View a sample PDF](projetos/exemplo/static/pdf/documentacao-cliente.en.pdf)
 
-## Começando
+## Try the example
 
-No Windows, abra `painel.bat`. Pelo terminal:
+Install [Node.js](https://nodejs.org/) 20 or later, then run the following commands. The example documents Playsaurus itself. You can preview it without an application repository or login credentials.
 
 ```bash
-npm install
-npm run painel
+git clone https://github.com/RafaVPDev/Playsaurus.git
+cd Playsaurus
+npm ci
+npm run start -- exemplo
 ```
 
-O painel abre em `http://127.0.0.1:4321`.
+Open [the English portal](http://127.0.0.1:3000/docs/en/) and select **Using Playsaurus**. The terminal prints the server address if you use a different port. The [Portuguese version](http://127.0.0.1:3000/docs/) uses the same build.
 
-## Comandos principais
+To try an edit, change the first paragraph of [the English guide](projetos/exemplo/i18n/en/usabilidade/index.md). Stop the server with **Ctrl+C**, run `npm run start -- exemplo` again, and refresh the browser.
 
-| Comando | O que faz |
-|---|---|
-| `npm run painel` | Abre o painel local |
-| `npm run start -- <id>` | Gera e abre o preview |
-| `npm run build -- <id>` | Gera interno + cliente |
-| `npm run serve -- <id>` | Serve o standalone já gerado |
-| `npm run screenshots -- <id>` | Captura screenshots do produto |
-| `npm run pdf -- <id>` | Gera PDFs cliente/equipe |
-| `npm run publish -- <id>` | Publica `output/cliente` no repositório do produto |
+## Compare the two editions
 
-Ferramentas pouco usadas continuam disponíveis por CLI:
+Run `npm run painel` from the repository root. On Windows, you can also double-click `painel.bat`. The dashboard opens at [127.0.0.1:4321](http://127.0.0.1:4321) by default. Keep the terminal open.
+
+1. Choose **English** in the upper-right corner and select **Playsaurus** from **Project**. The ID of the sample project is `exemplo`.
+2. Select **Save** beside **Project repository** to confirm the path for this session. For the sample, leave it blank and save. You only need a destination when you copy the site.
+3. Clear **Include Architecture in the customer site** and select **Build docs**.
+4. Open **Internal preview**. You should see **Playsaurus architecture** in the navigation.
+5. Return to the dashboard and open **Customer preview**. The Architecture section should be gone. Opening a new preview stops the previous server.
+
+The checkbox updates `projetos/exemplo/projeto.json`. Select it again to restore the sample configuration.
+
+| Edition | Output folder | Contents |
+| --- | --- | --- |
+| Internal | `projetos/exemplo/output/interno/` | All sections |
+| Customer | `projetos/exemplo/output/cliente/` | Sections eligible for publication |
+
+## Document your application
+
+Choose **Project → + New project…**. Enter the repository path (for example, `C:\Work\my-app`) or its parent folder (`C:\Work`) and select **Find repositories**. Playsaurus checks that folder and its immediate subfolders for `.git` or `package.json`.
+
+You can build, preview, and export PDFs without a `public/` folder. The default copy destination requires `public/`. Changing the repository path on the sample card only changes where the sample is copied. Each project builds its own Markdown.
+
+1. Select the repository and check its name and ID. The ID becomes the project folder name and the argument for CLI commands.
+2. Enter the application URL, such as `https://example.com`. Keep the documentation path at `/docs/` if the portal will live at `https://example.com/docs/`.
+3. Choose the source language and brand color, then select **Create project**.
+4. Open `projetos/my-app/docs/` and replace the starter pages. Use your own project ID in place of `my-app`.
+
+### Write a page
+
+Each section starts with `index.md`. For example, create `projetos/my-app/docs/usabilidade/01-sign-in.md` with the following content.
+
+```markdown
+# Sign in
+
+1. Open the application and select **Sign in**.
+2. Enter your email address and password.
+3. Select **Continue**. Your dashboard opens.
+
+[Back to the user guide](./index.md)
+```
+
+The numeric prefix controls page order. The resulting URL is `/docs/usabilidade/sign-in`. You can use relative links, tables, code blocks, Mermaid diagrams, and callouts. Put images in `static/img/` and reference them as `![Sign-in screen](/img/sign-in.png)`.
+
+### Control what customers see
+
+In `projeto.json`, add `"publicar": false` to any object in `secoes` that should stay internal. The build excludes that section from the customer site. The article field `publico: admin` only filters help-center results. It does not restrict access.
+
+**Review downloads before publishing.** Rebuild PDFs after changing visibility. An older PDF in `static/pdf/` can still contain material you removed from the website.
+
+## Work in two languages
+
+The **dashboard language** controls the interface. It starts in Brazilian Portuguese for Portuguese-language browsers and English otherwise. Your choice is saved in this browser. Switching languages leaves project files and unsaved form entries intact.
+
+The **project language** determines the source Markdown and screenshots. The sample uses Brazilian Portuguese in `docs/` and English in `i18n/en/`. Both versions use the same file paths, as shown in the [sample configuration](projetos/exemplo/projeto.json).
+
+To add a translation to your project, add its locale to `idiomas.disponiveis` in `projeto.json`. Keep the source locale in the list. Then run the following commands, translating the new files between steps.
 
 ```bash
-npm run i18n:init -- <id>
-npm run i18n:check -- <id>
-npm run videos -- <id>
-npm run auditoria -- <id>
+npm run i18n:init -- my-app
+# Translate the files in i18n/<locale>/ and remove PLAYSAURUS_TRANSLATION_PENDING.
+npm run i18n:check -- my-app
+npm run build -- my-app
 ```
 
-## Estrutura de um projeto
+Run `i18n:init` before editing. It can overwrite files that still contain the pending marker. Incomplete translations are skipped unless `idiomas.exigirTraducoes` is `true`, in which case the build fails. The dashboard opens a preview in the selected language when available and falls back to the project’s default otherwise.
 
-Tudo que pertence a um produto fica em `projetos/<id>/`:
+## Automate screenshots and PDFs
 
-```text
-projetos/<id>/
-├── projeto.json
-├── tema.css
-├── docs/                    # idioma padrão
-├── i18n/                    # traduções
-│   ├── en/
-│   └── es/
-├── static/                  # imagens e PDFs fonte
-├── playwright/              # screenshots
-├── output/
-│   ├── interno/
-│   └── cliente/
-└── .playsaurus/             # temporários/cache descartáveis
-```
-
-`output/` pode ser regenerado. `.playsaurus/` pode ser apagado a qualquer
-momento sem perder fonte da documentação.
-
-## Documentação
-
-Use arquivos `.md`. O `index.md` é a página inicial de uma seção. As demais
-páginas devem usar prefixo numérico quando a ordem importar:
-
-```text
-docs/usabilidade/
-├── index.md
-├── 01-primeiros-passos.md
-├── 02-login.md
-└── 03-dashboard.md
-```
-
-O prefixo numérico não entra na URL final.
-
-As regras completas para escrever conteúdo estão em:
-
-```text
-.LER ANTES DE USAR/COMO-PREENCHER-A-DOCUMENTACAO.md
-```
-
-## Idiomas
-
-O idioma padrão vive em `docs/`. Cada tradução repete a mesma árvore diretamente
-sob `i18n/<locale>/`:
-
-```text
-docs/usabilidade/02-login.md
-i18n/en/usabilidade/02-login.md
-i18n/es/usabilidade/02-login.md
-```
-
-Para criar os arquivos pendentes:
+Install Chromium once for these optional tasks.
 
 ```bash
-npm run i18n:init -- <id>
+npx playwright install chromium
 ```
 
-Enquanto um arquivo contém `PLAYSAURUS_TRANSLATION_PENDING`, aquele locale não é
-considerado completo.
+For screenshots, copy the project’s `.env.example` to `.env`, enter demo credentials, and adapt the login flow and selectors in `playwright/` to your running application. Keep credentials out of version control.
 
-## Interno x cliente
-
-O mesmo conjunto de páginas gera dois artefatos:
-
-```text
-output/interno/   todas as seções
-output/cliente/   somente seções publicáveis
+```bash
+npm run screenshots -- my-app
+npm run pdf -- my-app
 ```
 
-No `projeto.json`, uma seção com:
+PDF export prints the generated documentation. It works without application credentials. To try PDF export on the included sample, run `npm run pdf -- exemplo`.
 
-```json
-{
-  "id": "arquitetura",
-  "publicar": false
-}
-```
+## Publish the customer site
 
-continua disponível internamente, mas não entra no portal do cliente.
+Save the application repository path and the production **Public URL** in the dashboard. Review **Customer preview** and the downloadable PDFs before selecting **Copy to repository**.
 
-O campo `publico: admin` dentro de um artigo tem outro objetivo: ajuda a Central
-de Ajuda a filtrar resultados por perfil. Ele não é uma barreira de segurança.
-Conteúdo sigiloso deve ficar fora do build cliente por seção.
+> **This replaces the destination folder.** The default is `public/docs` inside the application repository. Keep hand-written files outside that folder.
 
-## Saída
+The equivalent command is `npm run publish -- my-app`. It rebuilds both editions and copies only `output/cliente/`. Review the changes in the application repository and deploy through your usual hosting provider.
 
-Cada build standalone contém, conforme aplicável:
+The package includes `index.html`, `help-index.json` for in-app help, PDFs when available, and `sitemap.xml` when a valid public URL is set. Configure your host to serve existing files first and route documentation page requests such as `/docs/en/usabilidade` to `/docs/index.html`. This keeps deep links working on refresh.
 
-```text
-index.html
-help-index.json
-sitemap.xml          # cliente
-pdf/
-```
+## Command reference
 
-O `index.html` contém navegação, busca, tema, idiomas, artigos e imagens
-necessárias para o portal.
+Run commands from the repository root. Replace `<id>` with a folder name under `projetos/`.
 
-## Publicação
+| Command | Purpose |
+| --- | --- |
+| `npm run painel` | Open the dashboard |
+| `npm run start -- <id>` | Build and serve the internal site |
+| `npm run build -- <id>` | Build both editions |
+| `npm run serve -- <id>` | Serve the existing internal build |
+| `npm run i18n:init -- <id>` | Create or refresh pending translations |
+| `npm run i18n:check -- <id>` | Report missing or unfinished translations |
+| `npm run screenshots -- <id> --locale=en` | Capture screenshots for one configured language |
+| `npm run pdf -- <id>` | Generate PDFs for both editions |
+| `npm run publish -- <id>` | Replace the destination with the customer site |
 
-`npm run publish -- <id>` atualiza o build e copia somente `output/cliente/` para
-`repositorio.destino` do produto, normalmente `public/docs`.
+The [sample reference](projetos/exemplo/i18n/en/referencia/index.md) explains project files and optional tools. Local repository paths are stored in `caminhos.local.json`. Generated builds and temporary files live in each project’s `output/` and `.playsaurus/` folders.
 
-O caminho local do repositório pode variar por máquina e é salvo em
-`caminhos.local.json`, que não deve ser versionado.
+## License
 
-## Novo projeto
-
-O painel cria o esqueleto mínimo:
-
-```text
-projetos/<id>/
-├── projeto.json
-├── tema.css
-├── docs/<secao>/index.md
-├── static/img/usabilidade/geradas/.gitkeep
-├── playwright/
-├── .env.example
-└── README.md
-```
-
-Não é necessário configurar formato de output: o Playsaurus sempre gera
-standalone.
-
-## Extras
-
-Recursos que não participam do build normal ficam em `extras/`:
-
-```text
-extras/
-├── auditoria/
-├── i18n/
-└── video/
-```
-
-Screenshots permanecem no fluxo principal porque servem diretamente à produção
-da documentação.
+[MIT](LICENSE)

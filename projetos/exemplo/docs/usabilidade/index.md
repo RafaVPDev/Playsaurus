@@ -4,11 +4,15 @@ O painel do Playsaurus concentra o fluxo diário: escolher um projeto, conferir 
 
 ![Painel principal do Playsaurus](/img/playsaurus/painel.png)
 
+## Escolher o idioma
+
+No canto superior direito, escolha **Português (Brasil)** ou **English**. O navegador guarda a preferência. O painel abre a prévia no idioma escolhido quando a tradução está completa. O idioma padrão da documentação é definido separadamente no cadastro do projeto.
+
 ## Escolher um projeto
 
 No combo **Projeto**, selecione o produto que deseja documentar. O cartão exibe o endereço da documentação, as seções disponíveis e a configuração local do repositório.
 
-Se o caminho do repositório ainda não estiver configurado nesta máquina, informe-o e clique em **Salvar**. As ações que dependem desse caminho permanecem bloqueadas até a configuração ser salva.
+Confirme o caminho do repositório com **Salvar** a cada sessão. Para testar o exemplo, você pode deixar o campo vazio e salvar. Para copiar o resultado, informe um repositório válido.
 
 ## Configurar o que vai para o cliente
 
@@ -47,7 +51,7 @@ Antes de publicar, a visualização cliente é a referência para verificar se c
 
 **Exportar PDF** gera a documentação em A4 usando o próprio portal final como fonte. Assim, o PDF segue as mesmas páginas e os mesmos idiomas do build standalone.
 
-Quando existe um único idioma, os arquivos usam nomes simples como:
+Neste exemplo, os nomes incluem o idioma, como `documentacao-cliente.pt-BR.pdf` e `documentacao-equipe.en.pdf`. Quando existe um único idioma, os arquivos usam nomes simples como:
 
 ```text
 documentacao-cliente.pdf
@@ -62,23 +66,17 @@ Esse passo não envia código-fonte do Playsaurus nem os documentos Markdown; ap
 
 ## Ferramentas
 
-A área **Ferramentas** reúne ações usadas com menos frequência, como:
-
-- gerar screenshots;
-- abrir a pasta do projeto;
-- abrir a pasta de saída;
-- limpar cache;
-- limpar builds.
+Em **Ferramentas**, você pode gerar screenshots. Em **Opções**, você pode abrir a pasta do projeto ou de saída, limpar o cache e apagar os builds.
 
 Screenshots podem exigir credenciais de demonstração em `projetos/<id>/.env`. O painel mostra um aviso quando elas ainda não estão configuradas.
 
 ## Criar um novo projeto
 
-Na área **Novo projeto**, preencha:
+Em **Novo projeto**, informe a pasta do repositório ou a pasta que o contém. Clique em **Procurar** e selecione o projeto. A pasta `public/` só é necessária para copiar o site para o destino padrão. Preencha os campos a seguir.
 
 1. **Identificador** — vira o nome da pasta e o argumento dos comandos;
 2. **Nome do projeto** — nome exibido no portal;
-3. **Endereço do app** — URL usada para screenshots;
+3. **Endereço do app** — URL da aplicação;
 4. **Caminho da documentação** — normalmente `/docs/`;
 5. **Idioma padrão**;
 6. **Cor da marca**.

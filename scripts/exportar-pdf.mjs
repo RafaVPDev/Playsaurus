@@ -110,11 +110,17 @@ async function imprimirCapa(page, projeto, dados, locale, secoes) {
   const temaCss = fs.existsSync(projeto.arquivoTema)
     ? fs.readFileSync(projeto.arquivoTema, 'utf8')
     : '';
+  // Use a frase inicial da seção, como no portal. O resumo de busca pode
+  // terminar no meio de uma palavra ou incluir os comandos da tabela seguinte.
+  const descricao = (secao) => {
+    const texto = String(secao.description || '').trim();
+    return texto.match(/^(.+?[.!?])(?:\s|$)/)?.[1] || texto;
+  };
   const cards = secoes.map((secao) => `
     <section class="card">
       ${ui.tags[secao.id] ? `<div class="tag">${htmlEsc(ui.tags[secao.id])}</div>` : ''}
       <h2>${htmlEsc(secao.label)}</h2>
-      <p>${htmlEsc(secao.description || '')}</p>
+      <p>${htmlEsc(descricao(secao))}</p>
     </section>`).join('');
   await page.setContent(`<!doctype html><html lang="${htmlEsc(idioma.htmlLang || locale)}"><head><meta charset="utf-8"><style>
     ${temaCss}

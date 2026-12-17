@@ -308,8 +308,8 @@ pages, prefix the file name with a number, for example \`01-getting-started.md\`
 
 - Files for this section live in \`projetos/${'${id}'}/docs/${secao.id}/\`.
 - Images live in \`projetos/${'${id}'}/static/img/\` and are referenced as \`/img/file.png\`.
-- To preview changes while writing, use **Gerar build** in the Playsaurus panel,
-  or run \`npm run start -- ${'${id}'}\` to reload after each change.
+- Select **Build docs** and **Internal preview** in the dashboard,
+  or run \`npm run start -- ${'${id}'}\` to build and serve the site locally.
 `;
   }
 
@@ -468,6 +468,37 @@ ${idMaiusculo}_TEST_USER_PASSWORD=
 # ${idMaiusculo}_REPO=
 `;
 
+const README_EN = (nome, id, url, baseUrl, repositorio, destino) => `# ${nome} documentation
+
+Edit the English source pages in \`docs/\`. Each section starts with \`index.md\`.
+The application serves the customer edition at \`${url}${baseUrl}\` after deployment.
+
+## Preview
+
+Run these commands from the Playsaurus root. The first builds both editions.
+The second serves the internal build.
+
+\`\`\`bash
+npm run build -- ${id}
+npm run serve -- ${id}
+\`\`\`
+
+Use \`npm run painel\` to preview the customer edition. Check visibility in
+\`projeto.json\` and set \`"publicar": false\` on internal sections.
+
+## Optional steps
+
+- **Translations** — Add languages to \`idiomas.disponiveis\`, run \`npm run i18n:init -- ${id}\`, translate the files in \`i18n/\`, and run \`npm run i18n:check -- ${id}\`.
+- **Screenshots** — Install Chromium with \`npx playwright install chromium\`, customize \`playwright/\`, and copy \`.env.example\` to \`.env\`. Fill in demo credentials and run \`npm run screenshots -- ${id}\`.
+- **PDFs** — With Chromium installed, run \`npm run pdf -- ${id}\` to refresh downloads.
+
+## Publish
+
+After reviewing the customer preview, run \`npm run publish -- ${id}\`.
+This replaces \`${destino}\` in \`${path.basename(repositorio)}\`.
+Review the changes before deploying the application.
+`;
+
 const README = (nome, id, url, baseUrl, repositorio, destino) => `# ${nome} — documentação
 
 - **Publicada em:** ${url}${baseUrl}
@@ -617,11 +648,19 @@ function criarProjeto({ id, nome, url, baseUrl, repositorio, destino, cor, secoe
     escrever(path.join('playwright', 'LoginPage.ts'), LOGIN_PAGE(nome));
     escrever(path.join('playwright', 'auth.setup.ts'), AUTH_SETUP(idMaiusculo));
     escrever(path.join('playwright', 'screenshots.spec.ts'), SPEC(nome));
-    escrever('.env.example', ENV_EXEMPLO(nome, idMaiusculo, 'http://localhost:8080'));
-    escrever(
-      'README.md',
-      README(nome, id, urlFinal, baseFinal, repositorio, destinoFinal),
-    );
+    const env = idiomaFinal === 'en'
+      ? `# Copy this file to .env and use a demo account. Keep .env out of Git.
+${idMaiusculo}_BASE_URL=http://localhost:8080
+${idMaiusculo}_TEST_USER_EMAIL=
+${idMaiusculo}_TEST_USER_PASSWORD=
+
+# Optional local application repository path
+# ${idMaiusculo}_REPO=
+`
+      : ENV_EXEMPLO(nome, idMaiusculo, 'http://localhost:8080');
+    escrever('.env.example', env);
+    const readme = idiomaFinal === 'en' ? README_EN : README;
+    escrever('README.md', readme(nome, id, urlFinal, baseFinal, repositorio, destinoFinal));
 
     return { dir, criados };
   } catch (e) {
@@ -656,22 +695,23 @@ function repositoriosCandidatos(base) {
     }
   }
 
-  return fs
-    .readdirSync(base, { withFileTypes: true })
-    .filter((e) => e.isDirectory() && !e.name.startsWith('.'))
-    .map((e) => {
-      const caminho = path.join(base, e.name);
-      return {
-        nome: e.name,
-        caminho,
-        temGit: fs.existsSync(path.join(caminho, '.git')),
-        temPackage: fs.existsSync(path.join(caminho, 'package.json')),
-        temPublic: fs.existsSync(path.join(caminho, 'public')),
-        usadoPor: jaUsados.get(caminho) ?? null,
-      };
-    })
-    .filter((r) => r.temGit || r.temPackage)
-    .sort((a, b) => a.nome.localeCompare(b.nome));
+  // Aceite também a própria raiz, sem esconder pacotes de um monorepo.
+  const raiz = path.resolve(base);
+  const subpastas = fs.readdirSync(raiz, { withFileTypes: true })
+    .filter(e => e.isDirectory() && !e.name.startsWith('.'))
+    .map(e => e.name)
+    .sort((a, b) => a.localeCompare(b));
+
+  return [raiz, ...subpastas.map(nome => path.join(raiz, nome))]
+    .map(caminho => ({
+      nome: path.basename(caminho) || caminho,
+      caminho,
+      temGit: fs.existsSync(path.join(caminho, '.git')),
+      temPackage: fs.existsSync(path.join(caminho, 'package.json')),
+      temPublic: fs.statSync(path.join(caminho, 'public'), { throwIfNoEntry: false })?.isDirectory() === true,
+      usadoPor: jaUsados.get(caminho) ?? null,
+    }))
+    .filter(r => r.temGit || r.temPackage);
 }
 
 /**

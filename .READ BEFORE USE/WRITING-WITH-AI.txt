@@ -1,0 +1,125 @@
+# Writing documentation with AI
+
+Use these prompts as templates. Give the assistant access to the actual code and documents it needs to inspect. Ask it to flag missing evidence and avoid guessing how the product works.
+
+## Prompt 1 — Map the product
+
+I am documenting the application in this repository.
+
+C:\path-to-application
+
+Use this Playsaurus folder for documentation.
+
+C:\path-to-Playsaurus\projetos\my-project
+
+Treat the application source code as the source of truth. Keep all documentation changes in the Playsaurus working folder. Leave the application repository untouched.
+
+Before writing, examine the project thoroughly to understand how it works. Prepare a factual inventory covering the following areas.
+
+- Existing screens and routes
+- Product areas and modules
+- User profiles
+- Roles and permissions
+- Authentication and access
+- Main user workflows
+- Actions available in each workflow
+- External integrations
+- Key entities and data
+- Business rules
+- Relevant validation rules
+- Possible states of each entity
+- Important error messages
+- Empty states
+- Limitations and conditional behavior
+- Features restricted to specific profiles
+- Places where screenshots would help
+- Topics relevant to Architecture, Usability, and Reference
+
+Check routes, pages, components, APIs, services, models, permissions, and configuration as needed. A filename alone cannot establish that a feature exists. Verify behavior against the implementation wherever possible. Distinguish confirmed behavior from hypotheses. Never invent features, rules, permissions, or workflows, or fill gaps with general knowledge.
+
+Use existing Playsaurus documentation for context. Check whether it still matches the current code and flag discrepancies. Identify incomplete code, feature flags, disabled functionality, and behavior that appears to be under development. Leave the product source unchanged.
+
+Organize the findings so we can use them later to write Architecture, Usability, and Reference. End with a section titled "Unconfirmed". List anything that appears relevant but lacks sufficient evidence in the available code.
+
+During this step, return only the product map. Do not write final documentation or create or modify files.
+
+## Prompt 2 — Architecture
+
+Write the Architecture section in Markdown using only verified findings.
+
+Prioritize the system overview, components, authentication and authorization, data, integrations, important workflows, and technical decisions. Use Mermaid only where it clarifies a workflow. Keep descriptions of infrastructure and behavior grounded in the project.
+
+## Prompt 3 — Usability
+
+Write the Usability section in Markdown. Organize it around real user tasks.
+
+For each task, explain the goal, any prerequisites, the steps, the expected result, and common problems. Use product terminology familiar to users. Refer to screenshots where they help readers perform the task.
+
+## Prompt 4 — Reference and FAQ
+
+Write the Reference section in Markdown. Include only confirmed terms, user profiles, permissions, rules, and frequently asked questions.
+
+Keep the FAQ filename perguntas-frequentes.md. Use ## for categories and ### for questions. Use publico and faq_admin only when there is a meaningful difference between regular users and administrators.
+
+## Prompt 5 — Prepare screenshots
+
+Continue with the same application repository and Playsaurus documentation folder.
+
+Review all actual routes, screens, and workflows. Identify the screenshots needed to document them. Consider every accessible route, public and authenticated screens, role-specific areas, dynamic routes, screens that appear after an action, and states that readers need to recognize.
+
+Create or edit the screenshot script inside this Playsaurus project.
+
+projetos/<id>/playwright/screenshots.spec.ts
+
+If authentication or sign-in needs adjustment, use the existing files in the same directory.
+
+projetos/<id>/playwright/LoginPage.ts
+projetos/<id>/playwright/auth.setup.ts
+
+Use the existing screenshot system. Leave the shared Playsaurus runner unchanged.
+
+Cover all identified screens in screenshots.spec.ts with valid routes and data. For dynamic routes, choose valid records that demonstrate each distinct screen or behavior.
+
+Before handing the script back, verify the following points.
+
+- The script covers every relevant route.
+- Each capture has a purpose and opens the correct screen.
+- Authenticated screens use the correct session.
+- Public screens open without an authenticated session.
+- Filenames are clear and stable.
+- The script creates no unnecessary files or folders.
+- Images go only into this project's designated screenshot folders.
+
+Once the script is ready, stop and tell me to select **Capture screenshots** in the Playsaurus dashboard.
+
+After I confirm that the run has finished, review the generated screenshots and the execution results.
+
+- Confirm that every planned screenshot exists and every route succeeded.
+- Check for errors, unexpected sign-in prompts, empty screens, and incorrect pages.
+- Check for unnecessary images, extra files, and other unintended artifacts.
+
+If anything fails, correct the script and ask me to select **Capture screenshots** again. Repeat the review until all required screenshots are correct and the run completes without errors.
+
+## Prompt 6 — Add screenshots to the documentation
+
+Review the generated screenshots and incorporate them into the existing documentation.
+
+Inspect each image before inserting it. Verify that its contents match the page. Never choose a screenshot based solely on its filename.
+
+Use images only when they help explain a screen, action, or workflow.
+
+- Place each screenshot close to the passage it illustrates.
+- Check that it belongs on that page.
+- Avoid unnecessary repetition and decorative filler.
+- Preserve text and structure that are already correct.
+- Use existing image paths in the Playsaurus project.
+- Do not generate new screenshots during this step.
+- Leave the application's source code unchanged.
+
+Finally, check every image reference. Verify the paths, look for broken links and mismatched topics, and remove unnecessary images.
+
+## Prompt 7 — Update the documentation after a change
+
+Compare the current implementation with the existing documentation.
+
+Edit only pages affected by the new or changed functionality. Preserve filenames, links, and structure where they still apply. Remove obsolete instructions and add only behavior confirmed by the current code.

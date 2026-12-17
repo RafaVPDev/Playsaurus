@@ -15,7 +15,9 @@ function servirStandalone(projeto, dir) {
     catch { res.writeHead(400); res.end('Bad request'); return; }
     if (base && pathname.startsWith(base)) pathname = pathname.slice(base.length) || '/';
     let relativo = pathname.replace(/^\/+/, '');
-    if (!relativo || relativo.endsWith('/')) relativo += 'index.html';
+    // O portal usa rotas virtuais, inclusive a raiz de cada idioma (/docs/en/).
+    // Somente a raiz do build tem um index.html físico.
+    if (!relativo) relativo = 'index.html';
     let alvo = path.resolve(dir, relativo);
     if (!alvo.startsWith(path.resolve(dir) + path.sep) && alvo !== path.resolve(dir, 'index.html')) {
       res.writeHead(403); res.end('Forbidden'); return;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Playsaurus — documentação de produtos</title>
+<title data-i18n="titulo">Playsaurus — documentação de produtos</title>
 <link rel="icon" type="image/svg+xml" href="/painel/favicon.svg" />
 <link rel="alternate icon" href="/painel/favicon_io/favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="/painel/favicon_io/apple-touch-icon.png" />
@@ -42,9 +42,11 @@
     font: 14.5px/1.6 var(--mono);
     letter-spacing: 0.2px;
   }
-  .container { max-width: 1180px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  .container { overflow-wrap: anywhere; max-width: 1180px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 
-  header h1 { font-size: 1.5rem; font-weight: 600; margin: 0 0 .35rem; letter-spacing: -.2px; }
+  .topo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-bottom: .35rem; }
+  .topo .combo { margin-left: auto; flex: 0 1 14.5rem; min-width: 0; }
+  header h1 { font-size: 1.5rem; font-weight: 600; margin: 0; letter-spacing: -.2px; }
   header h1::after { content: '_'; color: var(--accent); }
   .tagline { margin: 0 0 1rem; color: var(--accent); font-size: .85rem; }
   header p { margin: 0 0 1.75rem; color: var(--muted); font-size: .88rem; }
@@ -180,7 +182,7 @@
 
   #log { margin-top: 1.5rem; display: none; }
   #log.visivel { display: block; }
-  .log__topo { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; }
+  .log__topo { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: .5rem; }
   .log__titulo { font-weight: 700; font-size: .95rem; }
   pre {
     margin: 0;
@@ -588,22 +590,39 @@
   }
   .modal__url--local { color: var(--alerta); border-color: rgba(232, 179, 60, .4); }
   .modal__aviso { color: var(--alerta); font-size: .82rem; margin: 0 0 1rem; }
-  .modal__acoes { display: flex; gap: .5rem; justify-content: flex-end; margin-top: 1.1rem; }
+  .modal__acoes { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; margin-top: 1.1rem; }
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <h1>Playsaurus</h1>
-    <p class="tagline">Documentação de projetos com Playwright, Markdown, screenshots, PDF.</p>
+    <div class="topo">
+      <h1>Playsaurus</h1>
+      <div class="combo" id="comboIdiomaPainel">
+        <span id="comboIdiomaPainelLabel" data-i18n="idiomaPainel" hidden>Idioma do painel</span>
+        <select id="idiomaPainel" aria-labelledby="comboIdiomaPainelLabel" hidden>
+          <option value="pt-BR" lang="pt-BR">Português (Brasil)</option>
+          <option value="en" lang="en">English</option>
+        </select>
+        <button type="button" class="combo__gatilho" id="comboIdiomaPainelGatilho"
+          aria-haspopup="listbox" aria-expanded="false" aria-controls="comboIdiomaPainelLista"
+          aria-labelledby="comboIdiomaPainelLabel comboIdiomaPainelTexto">
+          <span id="comboIdiomaPainelTexto"></span>
+          <span class="combo__seta" aria-hidden="true">⌄</span>
+        </button>
+        <div class="combo__lista" id="comboIdiomaPainelLista" role="listbox"
+          aria-labelledby="comboIdiomaPainelLabel" hidden></div>
+      </div>
+    </div>
+    <p class="tagline" data-i18n="tagline">Documentação de projetos com Playwright, Markdown, screenshots, PDF.</p>
     <p id="subtitulo">
-      Instalada em <code id="raiz">…</code> —
-      escolha o projeto, confira onde fica o repositório dele nesta máquina e gere a documentação.
+      <span data-i18n="instalado">Instalado em</span> <code id="raiz">…</code>
+      <span data-i18n="intro">— escolha um projeto, confira o caminho do repositório e gere a documentação.</span>
     </p>
   </header>
 
   <div class="seletor" id="seletor" hidden>
-    <label id="comboProjetoLabel">Projeto</label>
+    <label id="comboProjetoLabel" data-i18n="projeto">Projeto</label>
     <div class="combo" id="comboProjeto">
       <button
         type="button"
@@ -614,7 +633,7 @@
         aria-labelledby="comboProjetoLabel comboProjetoTexto"
         aria-controls="comboProjetoLista"
       >
-        <span id="comboProjetoTexto">Escolha um projeto</span>
+        <span id="comboProjetoTexto" data-i18n="escolha">Escolha um projeto</span>
         <span class="combo__seta" aria-hidden="true">⌄</span>
       </button>
       <div
@@ -627,19 +646,19 @@
     </div>
   </div>
 
-  <div id="projetos"><p class="vazio">Carregando…</p></div>
+  <div id="projetos"><p class="vazio" data-i18n="carregando">Carregando…</p></div>
 
   <section id="novo" hidden>
     <div class="card">
-      <h2 class="card__nome">Novo projeto</h2>
-      <p class="card__sub">
+      <h2 class="card__nome" data-i18n="novo">Novo projeto</h2>
+      <p class="card__sub" data-i18n="novoDica">
         Escolha o repositório do projeto. O painel cria a documentação já pronta
         para compilar: as seções padrão, um tema a partir da cor escolhida e um
         modelo de captura de screenshots.
       </p>
 
       <div class="campo">
-        <label for="pastaBase" id="comboPastaBaseLabel">Pasta onde ficam seus repositórios</label>
+        <label for="pastaBase" id="comboPastaBaseLabel" data-i18n="pasta">Repositório ou pasta que contém os repositórios</label>
         <div class="combo combo--editavel" id="comboPastaBase">
           <div class="combo__entrada-wrap" id="comboPastaBaseEntrada">
             <input
@@ -648,7 +667,7 @@
               id="pastaBase"
               spellcheck="false"
               autocomplete="off"
-              placeholder="C:\Users\...\Projetos"
+              data-placeholder="exPasta" placeholder="C:\Users\...\Projetos"
               role="combobox"
               aria-autocomplete="list"
               aria-expanded="false"
@@ -659,7 +678,7 @@
               type="button"
               class="combo__seta combo__seta-botao"
               id="comboPastaBaseGatilho"
-              aria-label="Mostrar pastas conhecidas"
+              data-aria="mostrar" aria-label="Mostrar pastas conhecidas"
               tabindex="-1"
             >⌄</button>
           </div>
@@ -671,7 +690,7 @@
             hidden
           ></div>
         </div>
-        <button id="btnProcurar">Procurar</button>
+        <button id="btnProcurar" data-i18n="procurar">Procurar</button>
       </div>
 
       <div id="repos" class="repos"></div>
@@ -680,27 +699,27 @@
       <div id="detalhes" hidden>
         <div class="grade-campos">
           <div class="campo">
-            <label for="campoId">Identificador</label>
+            <label for="campoId" data-i18n="id">Identificador</label>
             <input type="text" id="campoId" spellcheck="false" />
-            <p class="dica">Vira o nome da pasta e o argumento dos comandos.</p>
+            <p class="dica" data-i18n="idDica">Vira o nome da pasta e o argumento dos comandos.</p>
           </div>
           <div class="campo">
-            <label for="campoNome">Nome do projeto</label>
+            <label for="campoNome" data-i18n="nome">Nome do projeto</label>
             <input type="text" id="campoNome" />
-            <p class="dica">Aparece no título e na navegação do portal.</p>
+            <p class="dica" data-i18n="nomeDica">Aparece no título e na navegação do portal.</p>
           </div>
           <div class="campo">
-            <label for="campoUrl">Endereço do app</label>
-            <input type="text" id="campoUrl" spellcheck="false" placeholder="https://meuprojeto.com" />
-            <p class="dica">Onde o projeto fica no ar. Serve para montar o sitemap.</p>
+            <label for="campoUrl" data-i18n="app">Endereço do app</label>
+            <input type="text" id="campoUrl" spellcheck="false" data-placeholder="exUrl" placeholder="https://meuprojeto.com" />
+            <p class="dica" data-i18n="appDica">Onde o projeto fica no ar. Serve para montar o sitemap.</p>
           </div>
           <div class="campo">
-            <label for="campoBaseUrl">Caminho da documentação</label>
+            <label for="campoBaseUrl" data-i18n="base">Caminho da documentação</label>
             <input type="text" id="campoBaseUrl" spellcheck="false" value="/docs/" />
-            <p class="dica">A barra final é obrigatória.</p>
+            <p class="dica" data-i18n="baseDica">A barra final é obrigatória.</p>
           </div>
           <div class="campo">
-            <label id="comboIdiomaPadraoLabel">Idioma padrão</label>
+            <label id="comboIdiomaPadraoLabel" data-i18n="idioma">Idioma padrão</label>
             <input type="hidden" id="campoIdiomaPadrao" value="pt-BR" />
             <div class="combo combo--campo" id="comboIdiomaPadrao">
               <button
@@ -723,16 +742,16 @@
                 hidden
               ></div>
             </div>
-            <p class="dica">Define o idioma fonte da documentação e das capturas.</p>
+            <p class="dica" data-i18n="idiomaDica">Define o idioma fonte da documentação e das capturas.</p>
           </div>
           <div class="campo campo--cor">
-            <label for="campoCorHex">Cor da marca</label>
+            <label for="campoCorHex" data-i18n="cor">Cor da marca</label>
             <div class="campo__controles">
-              <input type="color" id="campoCor" value="#2f6feb" aria-label="Seletor visual da cor da marca" />
-              <input type="text" id="campoCorHex" value="#2F6FEB" spellcheck="false" inputmode="text" aria-label="Hexadecimal da cor da marca" placeholder="#2F6FEB" />
+              <input type="color" id="campoCor" value="#2f6feb" data-aria="seletorCor" aria-label="Seletor visual da cor da marca" />
+              <input type="text" id="campoCorHex" value="#2F6FEB" spellcheck="false" inputmode="text" data-aria="hex" aria-label="Hexadecimal da cor da marca" placeholder="#2F6FEB" />
             </div>
             <div class="cor-neutra">
-              <span class="cor-neutra__rotulo">Tons de cinza</span>
+              <span class="cor-neutra__rotulo" data-i18n="cinza">Tons de cinza</span>
               <input
                 type="range"
                 class="cor-neutra__range"
@@ -740,16 +759,16 @@
                 min="18"
                 max="238"
                 value="96"
-                aria-label="Selecionar tom de cinza"
+                data-aria="tom" aria-label="Selecionar tom de cinza"
               />
             </div>
-            <p class="dica">Escolha uma cor, informe o HEX ou arraste o degradê para um tom neutro.</p>
+            <p class="dica" data-i18n="corDica">Escolha uma cor, informe o HEX ou arraste o degradê para um tom neutro.</p>
           </div>
         </div>
 
         <div class="acoes">
-          <button class="primario" id="btnCriar">Criar projeto</button>
-          <button class="discreto" id="btnCancelar">Cancelar</button>
+          <button class="primario" id="btnCriar" data-i18n="criar">Criar projeto</button>
+          <button class="discreto" id="btnCancelar" data-i18n="cancelar">Cancelar</button>
         </div>
       </div>
 
@@ -762,39 +781,123 @@
       <span class="girando" id="girando" hidden></span>
       <span class="log__titulo" id="logTitulo"></span>
       <span class="selo" id="logSelo" hidden></span>
-      <button class="discreto" id="copiarLog" style="margin-left:auto">Copiar</button>
-      <button class="discreto" id="limparLog">Limpar</button>
+      <button class="discreto" id="copiarLog" style="margin-left:auto" data-i18n="copiar">Copiar</button>
+      <button class="discreto" id="limparLog" data-i18n="limpar">Limpar</button>
     </div>
     <pre id="logTexto"></pre>
   </section>
 
-  <p class="vazio rodape">
+  <p class="vazio rodape" data-i18n="rodape">
     O painel funciona enquanto a janela do console estiver aberta — fechá-la desliga o servidor.
   </p>
 </div>
 
 <div class="modal-fundo" id="modalPublicar" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalPublicarTitulo">
-    <h3 id="modalPublicarTitulo">Copiar para Repositório</h3>
-    <p>A documentação será gerada e copiada usando a URL abaixo (sitemap, links canônicos):</p>
+    <h3 id="modalPublicarTitulo" data-i18n="publicar">Copiar para Repositório</h3>
+    <p data-i18n="modal">O Playsaurus vai gerar a documentação e substituir a pasta de destino. O sitemap e os links canônicos usarão esta URL.</p>
     <code class="modal__url" id="modalPublicarUrl"></code>
-    <p class="modal__aviso" id="modalPublicarAviso" hidden>
+    <p class="modal__aviso" id="modalPublicarAviso" hidden data-i18n="localAviso">
       ⚠ Esta é uma URL local. O site publicado ficaria com endereços apontando para a sua máquina.
     </p>
     <div class="modal__acoes">
-      <button class="discreto" id="modalPublicarCancelar">Cancelar</button>
-      <button class="primario" id="modalPublicarConfirmar">Confirmar e copiar</button>
+      <button class="discreto" id="modalPublicarCancelar" data-i18n="cancelar">Cancelar</button>
+      <button class="primario" id="modalPublicarConfirmar" data-i18n="confirmar">Confirmar e copiar</button>
     </div>
   </div>
 </div>
 
+<script src="../painel/idiomas.js"></script>
 <script>
 const $ = (sel) => document.querySelector(sel);
 const el = (tag, props = {}, filhos = []) => {
-  const n = Object.assign(document.createElement(tag), props);
+  const n = document.createElement(tag);
+  for (const [prop, valor] of Object.entries(props)) {
+    if (typeof valor === 'function') localizar(n, valor, prop);
+    else n[prop] = valor;
+  }
   for (const f of [].concat(filhos)) n.append(f);
   return n;
 };
+
+iniciarIdioma();
+iniciarComboIdiomaPainel();
+
+// O select mantém a integração com idiomas.js e define as opções do menu.
+function iniciarComboIdiomaPainel() {
+  const combo = $('#comboIdiomaPainel');
+  const seletor = $('#idiomaPainel');
+  const gatilho = $('#comboIdiomaPainelGatilho');
+  const texto = $('#comboIdiomaPainelTexto');
+  const lista = $('#comboIdiomaPainelLista');
+
+  function sincronizar() {
+    const atual = seletor.selectedOptions[0];
+    texto.textContent = atual.label;
+    texto.lang = atual.lang;
+    for (const opcao of lista.children) {
+      opcao.setAttribute('aria-selected', String(opcao.value === atual.value));
+    }
+  }
+
+  function abrir() {
+    lista.hidden = false;
+    gatilho.setAttribute('aria-expanded', 'true');
+    lista.children[seletor.selectedIndex].focus({ preventScroll: true });
+  }
+
+  function fechar(devolverFoco = false) {
+    lista.hidden = true;
+    gatilho.setAttribute('aria-expanded', 'false');
+    if (devolverFoco) gatilho.focus({ preventScroll: true });
+  }
+
+  for (const idioma of seletor.options) {
+    const opcao = el('button', {
+      type: 'button', className: 'combo__opcao', tabIndex: -1,
+      value: idioma.value, lang: idioma.lang, textContent: idioma.label,
+    });
+    opcao.setAttribute('role', 'option');
+    opcao.onclick = () => {
+      if (seletor.value !== opcao.value) {
+        seletor.value = opcao.value;
+        seletor.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      fechar(true);
+    };
+    lista.append(opcao);
+  }
+  sincronizar();
+  seletor.addEventListener('change', sincronizar);
+  gatilho.onclick = () => lista.hidden ? abrir() : fechar();
+  gatilho.onkeydown = (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      abrir();
+    }
+  };
+  lista.onkeydown = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      fechar(true);
+    } else if (e.key === 'Tab') {
+      fechar(true);
+    } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault();
+      const opcoes = [...lista.children];
+      const atual = opcoes.indexOf(document.activeElement);
+      const passo = e.key === 'ArrowDown' ? 1 : -1;
+      const indice = e.key === 'Home' ? 0 : e.key === 'End' ? opcoes.length - 1
+        : (atual + passo + opcoes.length) % opcoes.length;
+      opcoes[indice].focus();
+    }
+  };
+  function fecharFora(e) {
+    if (!lista.hidden && !combo.contains(e.target)) fechar();
+  }
+  document.addEventListener('click', fecharFora);
+  document.addEventListener('focusin', fecharFora);
+}
 
 let rodando = false;
 let previewAtivo = null; // { id, url } da pré-visualização no ar, ou null
@@ -818,16 +921,16 @@ function atualizarPastasBaseConhecidas(pastaBase, projetos = listaProjetos) {
 }
 
 const ORIGENS = {
-  env: (d) => ['selo--ok', `variável ${d}`],
-  local: () => ['selo--ok', 'configurado aqui'],
-  relativo: () => ['selo--alerta', 'caminho padrão'],
-  ausente: () => ['selo--erro', 'não configurado'],
+  env: (d) => ['selo--ok', msg('env', d)],
+  local: () => ['selo--ok', msg('configurado')],
+  relativo: () => ['selo--alerta', msg('padrao')],
+  ausente: () => ['selo--erro', msg('ausente')],
 };
 
 async function carregar() {
   try {
     const r = await fetch('/api/projetos');
-    if (!r.ok) throw new Error(`o servidor respondeu ${r.status}`);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const { projetos, raiz, pastaBase, preview } = await r.json();
     previewAtivo = preview ?? null;
     $('#raiz').textContent = raiz;
@@ -848,27 +951,27 @@ function semServidor(e) {
   // Qualquer coisa que não seja http(s) veio do disco (file:, data:, blob:).
   const doDisco = !location.protocol.startsWith('http');
 
-  $('#subtitulo').textContent = doDisco
-    ? 'Esta página foi aberta direto do disco.'
-    : 'Não consegui falar com o servidor do painel.';
+  localizar($('#subtitulo'), doDisco
+    ? msg('disco')
+    : msg('semServidor'));
 
   $('#projetos').replaceChildren(
     el('div', { className: 'card' }, [
       el('h2', {
         className: 'card__nome',
-        textContent: doDisco ? 'Abra pelo painel.bat' : 'O painel não está no ar',
+        textContent: doDisco ? msg('bat') : msg('offline'),
       }),
       el('p', {
         className: 'card__sub',
         textContent: doDisco
-          ? 'O painel precisa de um servidor local para gerar a documentação — abrir o index.html no navegador não é suficiente.'
-          : `O servidor precisa estar rodando (${e.message}).`,
+          ? msg('precisa')
+          : msg('servidorErro', e.message),
       }),
       el('p', {
         className: 'aviso aviso--alerta',
         textContent: doDisco
-          ? 'Feche esta aba e dê dois cliques em painel.bat, na pasta da documentação. O navegador abre sozinho no endereço certo.'
-          : 'Dê dois cliques em painel.bat, ou rode "npm run painel" no terminal.',
+          ? msg('abrirBat')
+          : msg('reiniciar'),
       }),
     ]),
   );
@@ -898,7 +1001,7 @@ function desenhar(projetos) {
     const opcao = el('button', {
       type: 'button',
       className: 'combo__opcao',
-      textContent: p.erro ? `${p.id} — projeto.json inválido` : p.nome,
+      textContent: p.erro ? msg('invalidoId', p.id) : p.nome,
     });
     opcao.dataset.value = p.id;
     opcao.setAttribute('role', 'option');
@@ -908,7 +1011,7 @@ function desenhar(projetos) {
   const novo = el('button', {
     type: 'button',
     className: 'combo__opcao combo__opcao--novo',
-    textContent: '+ Novo projeto…',
+    textContent: msg('maisNovo'),
   });
   novo.dataset.value = NOVO;
   novo.setAttribute('role', 'option');
@@ -923,12 +1026,12 @@ function desenhar(projetos) {
 
 function atualizarCombo() {
   const projeto = listaProjetos.find((p) => p.id === selecionado);
-  $('#comboProjetoTexto').textContent =
+  localizar($('#comboProjetoTexto'),
     selecionado === NOVO
-      ? '+ Novo projeto…'
+      ? msg('maisNovo')
       : projeto
-        ? (projeto.erro ? `${projeto.id} — projeto.json inválido` : projeto.nome)
-        : 'Escolha um projeto';
+        ? (projeto.erro ? msg('invalidoId', projeto.id) : projeto.nome)
+        : msg('escolha'));
 
   for (const opcao of $('#comboProjetoLista').querySelectorAll('.combo__opcao')) {
     opcao.setAttribute('aria-selected', String(opcao.dataset.value === selecionado));
@@ -958,10 +1061,10 @@ function selecionarNoCombo(valor) {
 }
 
 const IDIOMAS_PADRAO = [
-  ['pt-BR', 'Português (Brasil)'],
-  ['pt-PT', 'Português (Portugal)'],
-  ['en', 'Inglês (Estados Unidos)'],
-  ['es', 'Espanhol (Espanha)'],
+  ['pt-BR', msg('idiomabr')],
+  ['pt-PT', msg('idiomapt')],
+  ['en', msg('idiomaen')],
+  ['es', msg('idiomaes')],
 ];
 
 function desenharComboIdiomaPadrao() {
@@ -986,7 +1089,7 @@ function atualizarComboIdiomaPadrao() {
   const valor = $('#campoIdiomaPadrao').value;
   const atual = IDIOMAS_PADRAO.find(([id]) => id === valor) ?? IDIOMAS_PADRAO[0];
   $('#campoIdiomaPadrao').value = atual[0];
-  $('#comboIdiomaPadraoTexto').textContent = atual[1];
+  localizar($('#comboIdiomaPadraoTexto'), atual[1]);
   for (const opcao of $('#comboIdiomaPadraoLista').querySelectorAll('.combo__opcao')) {
     opcao.setAttribute('aria-selected', String(opcao.dataset.value === atual[0]));
   }
@@ -1034,7 +1137,7 @@ function desenharComboPastaBase() {
     lista.append(opcao);
   }
   if (!opcoes.length) {
-    lista.append(el('span', { className: 'vazio', textContent: 'Nenhuma pasta conhecida ainda.' }));
+    lista.append(el('span', { className: 'vazio', textContent: msg('semPasta') }));
   }
 }
 
@@ -1063,6 +1166,10 @@ function mostrarSelecionado() {
 
   if (selecionado === NOVO) {
     alvo.replaceChildren();
+    if (!repoEscolhido && $('#detalhes').hidden) {
+      $('#campoIdiomaPadrao').value = idiomaPainel;
+      atualizarComboIdiomaPadrao();
+    }
     if ($('#novo').hidden) {
       $('#novo').hidden = false;
       carregarRepositorios();
@@ -1077,7 +1184,7 @@ function mostrarSelecionado() {
       ? cartaoDoProjeto(p)
       : el('p', {
           className: 'vazio',
-          textContent: 'Nenhum projeto ainda — escolha "+ Novo projeto" para criar o primeiro.',
+          textContent: msg('semProjeto'),
         }),
   );
   if (rodando) travarBotoes(true);
@@ -1091,9 +1198,9 @@ function cartaoDoProjeto(p) {
       card.append(
         el('div', { className: 'card__topo' }, [
           el('h2', { className: 'card__nome', textContent: p.id }),
-          el('span', { className: 'selo selo--erro', textContent: 'projeto.json inválido' }),
+          el('span', { className: 'selo selo--erro', textContent: msg('invalido') }),
         ]),
-        el('p', { className: 'aviso aviso--erro', textContent: p.erro }),
+        el('p', { className: 'aviso aviso--erro', textContent: doServidor(p.erro) }),
       );
       return card;
     }
@@ -1107,24 +1214,29 @@ function cartaoDoProjeto(p) {
       ]),
       el('p', {
         className: 'card__sub',
-        textContent: `${p.url}${p.baseUrl}  ·  ${p.secoes.join(' · ')}`,
+        textContent: idioma => `${p.url}${p.baseUrl}  ·  ${p.secoes.map(secao => nomeSecao(secao, idioma)).join(' · ')}`,
       }),
     );
 
+    if (p.id === 'exemplo') {
+      card.append(el('p', { className: 'aviso', textContent: msg('exemplo') }));
+    }
+
     const entrada = el('input', {
       type: 'text',
+      id: 'caminhoRepositorio',
       value: p.caminho ?? '',
-      placeholder: 'C:\\caminho\\para\\o\\repositorio',
+      placeholder: msg('repoEx'),
       spellcheck: false,
     });
     let caminhoConfirmado = caminhosConfirmados.get(p.id);
     const aguardandoSalvar = () => entrada.value !== caminhoConfirmado;
     const avisoSalvar = el('p', {
       className: 'aviso aviso--alerta',
-      textContent: 'Salve o caminho do repositório para liberar os botões abaixo.',
+      textContent: msg('salve'),
       hidden: !aguardandoSalvar(),
     });
-    const salvar = el('button', { textContent: 'Salvar' });
+    const salvar = el('button', { textContent: msg('salvar') });
     salvar.onclick = async () => {
       salvar.disabled = true;
       try {
@@ -1146,7 +1258,7 @@ function cartaoDoProjeto(p) {
         salvar.disabled = false;
         card.append(el('p', {
           className: 'aviso aviso--erro',
-          textContent: `Não consegui salvar o caminho: ${e.message}`,
+          textContent: msg('erroCaminho', doServidor(e.message)),
         }));
       }
     };
@@ -1156,7 +1268,7 @@ function cartaoDoProjeto(p) {
 
     card.append(
       el('div', { className: 'campo' }, [
-        el('label', { textContent: `Repositório do projeto (a doc vai para ${p.destino})` }),
+        el('label', { htmlFor: 'caminhoRepositorio', textContent: msg('repo', p.destino) }),
         entrada,
         el('span', { className: `selo ${classeSelo}`, textContent: textoSelo }),
         salvar,
@@ -1167,7 +1279,7 @@ function cartaoDoProjeto(p) {
     if (p.caminho && !p.existe) {
       card.append(el('p', {
         className: 'aviso aviso--erro',
-        textContent: 'Essa pasta não existe. Corrija o caminho antes de copiar.',
+        textContent: msg('pastaInvalida'),
       }));
     } else if (p.foraDoPadrao) {
       // A pasta existir não quer dizer que seja a certa: publicar apaga o
@@ -1175,14 +1287,16 @@ function cartaoDoProjeto(p) {
       card.append(el('p', {
         className: 'aviso aviso--alerta',
         textContent:
-          `Atenção: este caminho não é o padrão do projeto (${p.padrao}). ` +
-          `Copiar vai substituir ${p.destino} da pasta acima.`,
+          msg('fora', p.padrao, p.destino),
       }));
+    }
+    if (p.existe && !p.podeCopiar) {
+      card.append(el('p', { className: 'aviso aviso--alerta', textContent: msg('semDestino', p.destino) }));
     }
     if (!p.temEnv) {
       card.append(el('p', {
         className: 'aviso aviso--alerta',
-        textContent: `Sem projetos/${p.id}/.env — os screenshots precisam das credenciais da conta de demonstração.`,
+        textContent: msg('semEnv', p.id),
       }));
     }
 
@@ -1210,7 +1324,7 @@ function cartaoDoProjeto(p) {
           chk.checked = !chk.checked;
           card.append(el('p', {
             className: 'aviso aviso--erro',
-            textContent: `Não consegui salvar a opção: ${e.message}`,
+            textContent: msg('erroOpcao', doServidor(e.message)),
           }));
         }
       };
@@ -1219,11 +1333,11 @@ function cartaoDoProjeto(p) {
           chk,
           el('label', {
             htmlFor: `pub-arquitetura-${p.id}`,
-            textContent: 'Publicar a Arquitetura no site do cliente',
+            textContent: msg('arquitetura'),
           }),
           el('span', {
             className: `selo ${p.arquiteturaPublicar ? 'selo--ok' : 'selo--alerta'}`,
-            textContent: p.arquiteturaPublicar ? 'incluída' : 'só interna',
+            textContent: p.arquiteturaPublicar ? msg('sim') : msg('nao'),
           }),
         ]),
       );
@@ -1236,11 +1350,12 @@ function cartaoDoProjeto(p) {
     const urlAtual = p.urlPublica || p.url || '';
     const entradaUrl = el('input', {
       type: 'text',
+      id: 'urlPublica',
       value: urlAtual,
-      placeholder: 'https://meu-produto.com',
+      placeholder: msg('publicaEx'),
       spellcheck: false,
     });
-    const salvarUrl = el('button', { textContent: 'Salvar' });
+    const salvarUrl = el('button', { textContent: msg('salvar') });
     salvarUrl.onclick = async () => {
       salvarUrl.disabled = true;
       try {
@@ -1256,14 +1371,14 @@ function cartaoDoProjeto(p) {
         salvarUrl.disabled = false;
         card.append(el('p', {
           className: 'aviso aviso--erro',
-          textContent: `Não consegui salvar a URL: ${e.message}`,
+          textContent: msg('erroUrl', doServidor(e.message)),
         }));
       }
     };
     const urlEhLocal = /localhost|127\.0\.0\.1/.test(urlAtual);
     card.append(
       el('div', { className: 'campo' }, [
-        el('label', { textContent: 'URL pública (usada ao copiar para o repositório)' }),
+        el('label', { htmlFor: 'urlPublica', textContent: msg('publica') }),
         entradaUrl,
         el('span', {
           className: `selo ${urlEhLocal ? 'selo--alerta' : 'selo--ok'}`,
@@ -1275,33 +1390,33 @@ function cartaoDoProjeto(p) {
     if (urlEhLocal) {
       card.append(el('p', {
         className: 'aviso aviso--alerta',
-        textContent: 'A URL ainda aponta para localhost. Atualize antes de copiar.',
+        textContent: msg('local'),
       }));
     }
 
     const acoes = el('div', { className: 'acoes' });
     const botoes = [
-      { acao: 'build', rotulo: 'Gerar build', bloqueado: false },
+      { acao: 'build', rotulo: msg('build'), bloqueado: false },
       {
         acao: 'visualizar-interno',
-        rotulo: 'Visualizar (interno)',
+        rotulo: msg('interno'),
         bloqueado: !p.temBuild,
         onclick: () => visualizar(p.id, 'interno'),
-        title: !p.temBuild ? 'Gere o build antes de visualizar.' : '',
+        title: !p.temBuild ? msg('primeiro') : '',
       },
       {
         // Sempre gera a versão pública na hora e sobe o preview: reflete o check.
         acao: 'visualizar-cliente',
-        rotulo: 'Visualizar (cliente)',
+        rotulo: msg('cliente'),
         bloqueado: false,
         onclick: () => visualizarCliente(p),
       },
-      { acao: 'exportar-pdf', rotulo: 'Exportar PDF', bloqueado: false },
+      { acao: 'exportar-pdf', rotulo: msg('pdf'), bloqueado: false },
       {
         acao: 'publicar',
-        rotulo: 'Copiar para Repositório',
+        rotulo: msg('publicar'),
         primario: true,
-        bloqueado: !p.existe,
+        bloqueado: !p.podeCopiar,
         onclick: () => {
           if (rodando) return;
           abrirModalPublicar(p);
@@ -1330,8 +1445,8 @@ function cartaoDoProjeto(p) {
       b.dataset.bloqueado = bloqueado ? 'sim' : 'nao';
       b.dataset.aguardaSalvar = aguardandoSalvar() ? 'sim' : 'nao';
       // "Visualizar" sobe um servidor persistente; as demais são one-shot por SSE.
-      b.onclick = item.onclick ?? (() => executar(item.acao, p.id, `${item.rotulo} — ${p.nome}`));
-      if (item.title) b.title = item.title;
+      b.onclick = item.onclick ?? (() => executar(item.acao, p.id, msg('tarefa', item.rotulo, p.nome)));
+      if (item.title) localizar(b, item.title, 'title');
       acoes.append(b);
     }
     entrada.addEventListener('input', atualizarBloqueioDasAcoes);
@@ -1361,8 +1476,8 @@ function grupoDeAcoesDoProjeto(p, rotulo, itens) {
 
     if (item.acao) {
       botao.dataset.acao = 'sim';
-      botao.onclick = () => executar(item.acao, p.id, `${item.rotulo} — ${p.nome}`);
-      if (bloqueado) botao.title = 'Configure o .env do projeto antes de gerar screenshots.';
+      botao.onclick = () => executar(item.acao, p.id, msg('tarefa', item.rotulo, p.nome));
+      if (bloqueado) localizar(botao, msg('configEnv'), 'title');
     } else {
       botao.dataset.ferramenta = 'sim';
       botao.onclick = () => executarFerramenta(item.ferramenta, p, botao);
@@ -1377,14 +1492,14 @@ function grupoDeAcoesDoProjeto(p, rotulo, itens) {
 function ferramentasDoProjeto(p) {
   const linha = el('div', { className: 'atalhos-projeto' });
   linha.append(
-    grupoDeAcoesDoProjeto(p, 'Opções', [
-      { rotulo: 'Abrir pasta', ferramenta: 'abrir-projeto' },
-      { rotulo: 'Abrir Saída', ferramenta: 'abrir-output' },
-      { rotulo: 'Limpar Cache', ferramenta: 'limpar-cache' },
-      { rotulo: 'Limpar Build', ferramenta: 'limpar-builds' },
+    grupoDeAcoesDoProjeto(p, msg('opcoes'), [
+      { rotulo: msg('abrir'), ferramenta: 'abrir-projeto' },
+      { rotulo: msg('saida'), ferramenta: 'abrir-output' },
+      { rotulo: msg('cache'), ferramenta: 'limpar-cache' },
+      { rotulo: msg('builds'), ferramenta: 'limpar-builds' },
     ]),
-    grupoDeAcoesDoProjeto(p, 'Ferramentas', [
-      { rotulo: 'Gerar screenshots', acao: 'screenshots', bloqueado: !p.temEnv },
+    grupoDeAcoesDoProjeto(p, msg('ferramentas'), [
+      { rotulo: msg('capturas'), acao: 'screenshots', bloqueado: !p.temEnv },
     ]),
   );
   return linha;
@@ -1397,15 +1512,15 @@ function ferramentasDoProjeto(p) {
 function rodapeExcluir(p) {
   const linha = el('div', { className: 'excluir-linha' });
 
-  const abrir = el('button', { className: 'perigo-link', textContent: 'Excluir este projeto' });
+  const abrir = el('button', { className: 'perigo-link', textContent: msg('excluirProjeto') });
   const montarConfirmacao = () => {
     linha.replaceChildren(
       el('span', {
         className: 'excluir-aviso',
-        textContent: `Apagar projetos/${p.id}/ e o build? O repositório do projeto não é tocado.`,
+        textContent: msg('apagar', p.id),
       }),
       (() => {
-        const sim = el('button', { className: 'perigo', textContent: 'Excluir' });
+        const sim = el('button', { className: 'perigo', textContent: msg('excluir') });
         sim.onclick = async () => {
           sim.disabled = true;
           try {
@@ -1420,13 +1535,13 @@ function rodapeExcluir(p) {
             desenhar(dados.projetos);
           } catch (e) {
             sim.disabled = false;
-            linha.append(el('p', { className: 'aviso aviso--erro', textContent: e.message }));
+            linha.append(el('p', { className: 'aviso aviso--erro', textContent: doServidor(e.message) }));
           }
         };
         return sim;
       })(),
       (() => {
-        const nao = el('button', { className: 'discreto', textContent: 'Cancelar' });
+        const nao = el('button', { className: 'discreto', textContent: msg('cancelar') });
         nao.onclick = () => linha.replaceChildren(abrir);
         return nao;
       })(),
@@ -1454,7 +1569,7 @@ function abrirModalPublicar(p) {
   const confirmar = $('#modalPublicarConfirmar');
   confirmar.onclick = () => {
     fecharModalPublicar();
-    executar('publicar', p.id, `Copiar para Repositório — ${p.nome}`);
+    executar('publicar', p.id, msg('tarefa', msg('publicar'), p.nome));
   };
 
   $('#modalPublicar').hidden = false;
@@ -1490,10 +1605,10 @@ function travarBotoes(travar) {
 
 async function executarFerramenta(acao, p, botao) {
   const confirmacoes = {
-    'limpar-cache': 'Apagar cache e temporários deste projeto? Tudo pode ser regenerado.',
-    'limpar-builds': 'Apagar os builds interno e cliente deste projeto? Eles podem ser gerados novamente.',
+    'limpar-cache': msg('apagarCache'),
+    'limpar-builds': msg('apagarBuilds'),
   };
-  if (confirmacoes[acao] && !window.confirm(confirmacoes[acao])) return;
+  if (confirmacoes[acao] && !window.confirm(confirmacoes[acao](idiomaPainel))) return;
   if (rodando) return;
 
   botao.disabled = true;
@@ -1508,23 +1623,23 @@ async function executarFerramenta(acao, p, botao) {
 
     if (dados.mensagem) {
       $('#log').classList.add('visivel');
-      $('#logTitulo').textContent = `Opções — ${p.nome}`;
-      $('#logTexto').textContent = dados.mensagem;
+      localizar($('#logTitulo'), msg('tarefa', msg('opcoes'), p.nome));
+      localizar($('#logTexto'), doServidor(dados.mensagem));
       $('#girando').hidden = true;
       const selo = $('#logSelo');
       selo.hidden = false;
-      selo.textContent = 'concluído';
+      localizar(selo, msg('concluido'));
       selo.className = 'selo selo--ok';
     }
     carregar();
   } catch (e) {
     $('#log').classList.add('visivel');
-    $('#logTitulo').textContent = `Opções — ${p.nome}`;
-    $('#logTexto').textContent = e.message;
+    localizar($('#logTitulo'), msg('tarefa', msg('opcoes'), p.nome));
+    localizar($('#logTexto'), doServidor(e.message));
     $('#girando').hidden = true;
     const selo = $('#logSelo');
     selo.hidden = false;
-    selo.textContent = 'falhou';
+    localizar(selo, msg('falhou'));
     selo.className = 'selo selo--erro';
     botao.disabled = false;
   }
@@ -1536,8 +1651,8 @@ function executar(acao, id, titulo, opcoes = {}) {
   travarBotoes(true);
 
   $('#log').classList.add('visivel');
-  $('#logTitulo').textContent = titulo;
-  $('#logTexto').textContent = '';
+  localizar($('#logTitulo'), titulo);
+  localizar($('#logTexto'), '');
   $('#girando').hidden = false;
   $('#logSelo').hidden = true;
   $('#log').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1549,7 +1664,7 @@ function executar(acao, id, titulo, opcoes = {}) {
   fonte.addEventListener('linha', (e) => {
     const pre = $('#logTexto');
     const coladoEmbaixo = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 24;
-    pre.textContent += JSON.parse(e.data) + '\n';
+    anexarLog(JSON.parse(e.data));
     if (coladoEmbaixo) pre.scrollTop = pre.scrollHeight;
   });
 
@@ -1557,7 +1672,7 @@ function executar(acao, id, titulo, opcoes = {}) {
     const { codigo } = JSON.parse(e.data);
     const selo = $('#logSelo');
     selo.hidden = false;
-    selo.textContent = codigo === 0 ? 'concluído' : `falhou (código ${codigo})`;
+    localizar(selo, codigo === 0 ? msg('concluido') : msg('codigo', codigo));
     selo.className = `selo ${codigo === 0 ? 'selo--ok' : 'selo--erro'}`;
     $('#girando').hidden = true;
     fonte.close();
@@ -1569,7 +1684,7 @@ function executar(acao, id, titulo, opcoes = {}) {
 
   fonte.onerror = () => {
     if (!rodando) return;
-    $('#logTexto').textContent += '\n[conexão com o painel interrompida]\n';
+    anexarLog('\n[conexão com o painel interrompida]');
     $('#girando').hidden = true;
     fonte.close();
     rodando = false;
@@ -1590,7 +1705,7 @@ async function visualizar(id, modo = 'interno', abaExistente = null) {
     const r = await fetch('/api/visualizar', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ id, modo }),
+      body: JSON.stringify({ id, modo, idioma: idiomaPainel }),
     });
     const dados = await r.json();
     if (dados.erro) throw new Error(dados.erro);
@@ -1599,12 +1714,12 @@ async function visualizar(id, modo = 'interno', abaExistente = null) {
   } catch (e) {
     if (aba) aba.close();
     $('#log').classList.add('visivel');
-    $('#logTitulo').textContent = 'Visualizar';
-    $('#logTexto').textContent = e.message;
+    localizar($('#logTitulo'), msg('visualizar'));
+    localizar($('#logTexto'), doServidor(e.message));
     $('#girando').hidden = true;
     const selo = $('#logSelo');
     selo.hidden = false;
-    selo.textContent = 'falhou';
+    localizar(selo, msg('falhou'));
     selo.className = 'selo selo--erro';
   }
 }
@@ -1617,7 +1732,7 @@ async function visualizar(id, modo = 'interno', abaExistente = null) {
  */
 function visualizarCliente(p) {
   const aba = window.open('', '_blank');
-  executar('build', p.id, `Gerar build (cliente) — ${p.nome}`, {
+  executar('build', p.id, msg('gerarCliente', p.nome), {
     modo: 'publico',
     aoConcluir: (codigo) => {
       if (codigo === 0) visualizar(p.id, 'publico', aba);
@@ -1630,10 +1745,10 @@ function visualizarCliente(p) {
 function linhaPreview(urlPreview) {
   const linha = el('div', { className: 'preview-linha' });
   linha.append(
-    el('span', { className: 'preview-rotulo', textContent: 'Pré-visualização no ar: ' }),
+    el('span', { className: 'preview-rotulo', textContent: msg('ativo') }),
     el('a', { href: urlPreview, target: '_blank', rel: 'noopener', textContent: urlPreview }),
   );
-  const parar = el('button', { className: 'discreto', textContent: 'Parar' });
+  const parar = el('button', { className: 'discreto', textContent: msg('parar') });
   parar.onclick = async () => {
     parar.disabled = true;
     try {
@@ -1668,11 +1783,11 @@ $('#copiarLog').onclick = async () => {
       area.remove();
     }
 
-    botao.textContent = 'Copiado';
-    setTimeout(() => { botao.textContent = 'Copiar'; }, 1200);
+    localizar(botao, msg('copiado'));
+    setTimeout(() => { localizar(botao, msg('copiar')); }, 1200);
   } catch {
-    botao.textContent = 'Falhou';
-    setTimeout(() => { botao.textContent = 'Copiar'; }, 1200);
+    localizar(botao, msg('falha'));
+    setTimeout(() => { localizar(botao, msg('copiar')); }, 1200);
   }
 };
 
@@ -1680,8 +1795,8 @@ $('#copiarLog').onclick = async () => {
 // título e o selo na tela, parecendo que algo tinha ficado pendurado.
 $('#limparLog').onclick = () => {
   $('#log').classList.remove('visivel');
-  $('#logTexto').textContent = '';
-  $('#logTitulo').textContent = '';
+  localizar($('#logTexto'), '');
+  localizar($('#logTitulo'), '');
   $('#logSelo').hidden = true;
 };
 
@@ -1701,12 +1816,36 @@ const paraNome = (pasta) =>
 function erroNovo(mensagem) {
   const p = $('#erroNovo');
   p.hidden = !mensagem;
-  p.textContent = mensagem || '';
+  localizar(p, mensagem || '');
+}
+
+let buscaAtual = 0;
+
+function limparEscolhaRepo() {
+  repoEscolhido = null;
+  $('#detalhes').hidden = true;
+  $('#repos').replaceChildren();
+  $('#avisoRepos').hidden = true;
+  erroNovo('');
 }
 
 async function carregarRepositorios(base) {
+  const busca = ++buscaAtual;
+  limparEscolhaRepo();
+  try {
+    await buscarRepositorios(base, busca);
+  } catch (e) {
+    if (busca !== buscaAtual) return;
+    $('#repos').replaceChildren();
+    $('#avisoRepos').hidden = false;
+    localizar($('#avisoRepos'), msg('erroBusca', doServidor(e.message)));
+  }
+}
+
+async function buscarRepositorios(base, busca) {
   const alvo = $('#repos');
-  alvo.replaceChildren(el('p', { className: 'vazio', textContent: 'Procurando…' }));
+  $('#avisoRepos').hidden = true;
+  alvo.replaceChildren(el('p', { className: 'vazio', textContent: msg('procurando') }));
 
   const r = base === undefined
     ? await fetch('/api/repositorios')
@@ -1717,6 +1856,8 @@ async function carregarRepositorios(base) {
       });
   const dados = await r.json();
 
+  if (busca !== buscaAtual) return;
+  if (dados.erro) throw new Error(dados.erro);
   if (dados.base && !$('#pastaBase').value) $('#pastaBase').value = dados.base;
   if (dados.base && !pastasBaseConhecidas.includes(dados.base)) {
     pastasBaseConhecidas.push(dados.base);
@@ -1728,36 +1869,32 @@ async function carregarRepositorios(base) {
 
   if (!dados.base) {
     aviso.hidden = false;
-    aviso.textContent = 'Informe a pasta onde ficam seus repositórios e clique em Procurar.';
+    localizar(aviso, msg('informePasta'));
     return;
   }
   if (!dados.existe) {
     aviso.hidden = false;
-    aviso.textContent = `A pasta ${dados.base} não existe.`;
+    localizar(aviso, msg('naoExiste', dados.base));
     return;
   }
   if (!dados.repositorios.length) {
     aviso.hidden = false;
-    aviso.textContent = `Nenhum repositório em ${dados.base} — procuro por pastas com .git ou package.json.`;
+    localizar(aviso, msg('semRepo', dados.base));
     return;
   }
   aviso.hidden = true;
 
   for (const repo of dados.repositorios) {
-    // Sem public/ não há onde a documentação ser servida pelo app.
-    const impedimento = repo.usadoPor
-      ? `já documentado (${repo.usadoPor})`
-      : !repo.temPublic
-        ? 'sem pasta public/'
-        : null;
+    const impedimento = repo.usadoPor ? msg('usado', repo.usadoPor) : null;
+    const estado = impedimento ?? msg(repo.temPublic ? 'pronto' : 'semPublic');
 
     const botao = el('button', {
       className: 'repo',
       disabled: Boolean(impedimento),
-      title: impedimento ? `${repo.caminho} — ${impedimento}` : repo.caminho,
+      title: impedimento ? msg('tarefa', repo.caminho, impedimento) : repo.caminho,
     }, [
       el('span', { textContent: repo.nome }),
-      el('small', { textContent: impedimento ?? 'pronto para documentar' }),
+      el('small', { textContent: estado }),
     ]);
     botao.setAttribute('aria-pressed', 'false');
 
@@ -1812,7 +1949,11 @@ $('#comboPastaBaseGatilho').onclick = () => {
   else fecharComboPastaBase();
 };
 $('#pastaBase').addEventListener('focus', abrirComboPastaBase);
-$('#pastaBase').addEventListener('input', desenharComboPastaBase);
+$('#pastaBase').addEventListener('input', () => {
+  buscaAtual++;
+  limparEscolhaRepo();
+  desenharComboPastaBase();
+});
 $('#pastaBase').addEventListener('keydown', (e) => {
   if (e.key === 'Escape') fecharComboPastaBase();
   if (e.key === 'ArrowDown') {
@@ -1946,13 +2087,13 @@ $('#campoCorCinza').addEventListener('input', (e) => {
 definirCorMarca($('#campoCor').value);
 
 $('#btnCriar').onclick = async () => {
-  if (!repoEscolhido) return erroNovo('Escolha um repositório antes.');
+  if (!repoEscolhido) return erroNovo(msg('escolhaRepo'));
   const botao = $('#btnCriar');
   botao.disabled = true;
   erroNovo('');
   try {
     const corNormalizada = normalizarHexCor($('#campoCorHex').value || $('#campoCor').value);
-    if (!corNormalizada) throw new Error('Informe uma cor válida no formato #RRGGBB.');
+    if (!corNormalizada) return erroNovo(msg('corInvalida'));
     definirCorMarca(corNormalizada);
 
     const r = await fetch('/api/projetos', {
@@ -1979,18 +2120,13 @@ $('#btnCriar').onclick = async () => {
     desenhar(dados.projetos);
 
     $('#log').classList.add('visivel');
-    $('#logTitulo').textContent = `Projeto "${dados.criado}" criado`;
+    localizar($('#logTitulo'), msg('criado', dados.criado));
     $('#logSelo').hidden = false;
-    $('#logSelo').textContent = 'concluído';
+    localizar($('#logSelo'), msg('concluido'));
     $('#logSelo').className = 'selo selo--ok';
-    $('#logTexto').textContent =
-      `projetos/${dados.criado}/\n` +
-      dados.arquivos.map((a) => `  ${a}`).join('\n') +
-      `\n\nEscreva o conteúdo-base em projetos/${dados.criado}/docs/. Para preparar idiomas pelo terminal: npm run i18n:init -- ${dados.criado}.` +
-      `\nValide traduções com npm run i18n:check -- ${dados.criado}, ajuste playwright/ e gere screenshots por idioma antes do build final.` +
-      `\nO publish standalone envia somente index.html, help-index.json e PDFs para o produto.`;
+    localizar($('#logTexto'), msg('proximos', dados.criado, dados.arquivos.map(a => `  ${a}`).join('\n')));
   } catch (e) {
-    erroNovo(e.message);
+    erroNovo(doServidor(e.message));
   } finally {
     botao.disabled = false;
   }
